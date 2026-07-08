@@ -4,6 +4,7 @@ import com.hky.product.constants.AppConstants;
 import com.hky.product.dto.ProductRequest;
 import com.hky.product.dto.ProductResponse;
 import com.hky.product.entity.Product;
+import com.hky.product.exception.ResourceNotFoundException;
 import com.hky.product.repository.ProductRepository;
 import com.hky.product.util.GenericMapper;
 import lombok.AllArgsConstructor;
@@ -44,19 +45,18 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse getById(String id) {
 
-        log.info("Fetching product with Id: {}", id);
+        log.info("Fetching product with id: {}", id);
 
         Product product = repository.findById(id)
                 .orElseThrow(() -> {
-                    log.error("Product not found with Id: {}", id);
-                    return new RuntimeException(AppConstants.PRODUCT_NOT_FOUND);
+                    log.warn("Product not found with id: {}", id);
+                    return new ResourceNotFoundException(AppConstants.PRODUCT_NOT_FOUND);
                 });
 
-        log.info("Product fetched successfully with Id: {}", id);
+        log.info("Product fetched successfully with id: {}", id);
 
         return convertToDto(product);
     }
-
     @Override
     public List<ProductResponse> getAll() {
 
