@@ -10,6 +10,7 @@ import com.hky.product.entity.Product;
 import com.hky.product.response.ApiResponse;
 import com.hky.product.service.ProductService;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.flogger.Flogger;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import java.util.List;
 @RequestMapping("/api/v1/products")
 @Slf4j
 public class ProductController {
+
 
     private final ProductService service;
 
@@ -131,4 +133,6 @@ public class ProductController {
 
         return ResponseEntity.ok(apiResponse);
     }
+
+
 }

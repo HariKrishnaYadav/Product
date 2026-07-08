@@ -10,9 +10,10 @@ import lombok.*;
 @AllArgsConstructor
 @Setter
 @Getter
+@Builder
 public class ProductRequest {
 
-        private String id;
+
 
         @NotBlank(message = "Product name is required")
         private String name;

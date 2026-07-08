@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @AllArgsConstructor
 @Setter
 @Getter
+@Builder
 @Document(collection = "product")
 public class Product {
 
