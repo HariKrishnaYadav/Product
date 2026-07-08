@@ -57,7 +57,7 @@ public class ProductController {
 
         log.info("Fetching product by id: {}", id);
 
-        ProductResponse response = service.getById(id);
+        var response = service.getById(id);
 
         ApiResponse<ProductResponse> apiResponse =
                 ApiResponse.<ProductResponse>builder()
@@ -76,7 +76,7 @@ public class ProductController {
 
         log.info("Fetching all products");
 
-        List<ProductResponse> response = service.getAll();
+        var response = service.getAll();
 
         ApiResponse<List<ProductResponse>> apiResponse =
                 ApiResponse.<List<ProductResponse>>builder()
@@ -97,7 +97,7 @@ public class ProductController {
 
         log.info("Updating product with id: {}", id);
 
-        ProductResponse response = service.update(id, request);
+        var response = service.update(id, request);
 
         ApiResponse<ProductResponse> apiResponse =
                 ApiResponse.<ProductResponse>builder()

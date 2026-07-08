@@ -6,72 +6,105 @@ import com.hky.product.dto.ProductResponse;
 import com.hky.product.entity.Product;
 import com.hky.product.repository.ProductRepository;
 import com.hky.product.util.GenericMapper;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 @Slf4j
+@AllArgsConstructor
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository repository;
+    private final GenericMapper mapper;
 
-    public ProductServiceImpl(ProductRepository repository) {
-        this.repository = repository;
-    }
-
-    @Autowired
-    private GenericMapper mapper;
-
-    public ProductResponse convertToDto(Product product) {
+    private ProductResponse convertToDto(Product product) {
         return mapper.mapToDto(product, ProductResponse.class);
     }
 
-    public Product convertToEntity(ProductRequest dto) {
-        return mapper.mapToEntity(dto, Product.class);
+    private Product convertToEntity(ProductRequest request) {
+        return mapper.mapToEntity(request, Product.class);
     }
-
 
     @Override
     public ProductResponse save(ProductRequest request) {
 
-        Product response = repository.save(convertToEntity(request));
+        log.info("Creating new product. Name: {}, Category: {}", request.getName(), request.getCategory());
 
-        return convertToDto(response);
+        Product product = convertToEntity(request);
+        Product savedProduct = repository.save(product);
+
+        log.info("Product created successfully with Id: {}", savedProduct.getId());
+
+        return convertToDto(savedProduct);
     }
 
     @Override
     public ProductResponse getById(String id) {
-        Product response = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException(AppConstants.PRODUCT_NOT_FOUND));
 
-        return  convertToDto(response);
+        log.info("Fetching product with Id: {}", id);
+
+        Product product = repository.findById(id)
+                .orElseThrow(() -> {
+                    log.error("Product not found with Id: {}", id);
+                    return new RuntimeException(AppConstants.PRODUCT_NOT_FOUND);
+                });
+
+        log.info("Product fetched successfully with Id: {}", id);
+
+        return convertToDto(product);
     }
 
     @Override
     public List<ProductResponse> getAll() {
-        return repository.findAll().stream()
+
+        log.info("Fetching all products.");
+
+        List<ProductResponse> products = repository.findAll()
+                .stream()
                 .map(this::convertToDto)
                 .toList();
+
+        log.info("Successfully fetched {} products.", products.size());
+
+        return products;
     }
 
     @Override
     public ProductResponse update(String id, ProductRequest request) {
 
-        Product existingProduct = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException(AppConstants.PRODUCT_NOT_FOUND));
+        log.info("Updating product with Id: {}", id);
 
-        Product response = repository.save(convertToEntity(request));
-        return convertToDto(response);
+        repository.findById(id)
+                .orElseThrow(() -> {
+                    log.error("Product not found for update. Id: {}", id);
+                    return new RuntimeException(AppConstants.PRODUCT_NOT_FOUND);
+                });
+
+        Product updatedProduct = convertToEntity(request);
+
+        Product savedProduct = repository.save(updatedProduct);
+
+        log.info("Product updated successfully. Id: {}", id);
+
+        return convertToDto(savedProduct);
     }
 
     @Override
     public void delete(String id) {
+
+        log.info("Deleting product with Id: {}", id);
+
         Product product = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException(AppConstants.PRODUCT_NOT_FOUND));
+                .orElseThrow(() -> {
+                    log.error("Product not found for deletion. Id: {}", id);
+                    return new RuntimeException(AppConstants.PRODUCT_NOT_FOUND);
+                });
 
         repository.delete(product);
+
+        log.info("Product deleted successfully. Id: {}", id);
     }
 }

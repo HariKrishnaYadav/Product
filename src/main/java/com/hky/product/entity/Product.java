@@ -1,15 +1,27 @@
 package com.hky.product.entity;
 
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-@Document(collection = "products")
-public record Product(
-        @Id String id,
-        String name,
-        String description,
-        Double price,
-        Integer quantity,
-        String category
-) {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
+@Document(collection = "product")
+public class Product {
+
+    @Id
+    private String id;
+
+    private String name;
+
+    private String description;
+
+    private Double price;
+
+    private Integer quantity;
+
+    private String category;
 }
